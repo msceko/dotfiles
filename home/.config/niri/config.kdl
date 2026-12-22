@@ -1,0 +1,398 @@
+// niri config: 0xNiri (rickinshah/0xNiri @ 7a92787), adapted for:
+//   - Gigabyte M34WQ, 3440x1440 @ 144 Hz on DisplayPort, RTX 3070 Ti
+//   - the packages installed in the Arch + 0xNiri guide (LibreWolf, Nautilus, kitty, nvim)
+//   - personal changes: normal Caps Lock/Esc, dynamic workspaces, apps open where you are,
+//     no hot corners or focus-follows-mouse, niri's default keybinds, Mod+C centre toggle
+// Colours, gaps, focus ring, preset widths, Alt+Tab and the overview come from
+// layout.kdl, which matugen generates from the wallpaper (see the include at the end).
+
+environment {
+    // DISPLAY is not set here: niri 25.08+ starts xwayland-satellite and sets it itself.
+    ELECTRON_OZONE_PLATFORM_HINT "auto"
+    QT_QPA_PLATFORMTHEME "qt6ct"
+    // QT_STYLE_OVERRIDE "kvantum"
+    QT_WAYLAND_DISABLE_WINDOWDECORATION "1"
+}
+
+cursor {
+    xcursor-theme "Adwaita"
+}
+
+// No named workspaces: niri creates them dynamically. There is always one empty
+// workspace below the last used one; empty workspaces in between disappear.
+
+blur {
+    passes 3
+    offset 3
+    noise 0.02
+    saturation 1.0
+}
+
+input {
+    workspace-auto-back-and-forth
+    keyboard {
+        numlock
+    }
+
+    mouse {
+        // natural-scroll
+        accel-speed 0.0
+        accel-profile "flat"
+    }
+
+    // Focus changes only when you click or use the keyboard.
+    // Add `focus-follows-mouse` here to focus whatever the pointer hovers over.
+}
+
+// No hot corners: pushing the pointer into the top-left corner no longer opens the overview.
+gestures {
+    hot-corners {
+        off
+    }
+}
+
+prefer-no-csd
+
+screenshot-path "~/Pictures/Screenshots/%Y-%m-%d-%H%M%S.png"
+
+animations {
+    window-close {
+        duration-ms 120
+        curve "ease-out-quad"
+    }
+
+    screenshot-ui-open {
+        duration-ms 250
+        curve "ease-out-quad"
+    }
+
+    workspace-switch {
+        spring damping-ratio=0.8 stiffness=320 epsilon=0.001
+    }
+
+    config-notification-open-close {
+        spring damping-ratio=0.8 stiffness=320 epsilon=0.001
+    }
+
+    overview-open-close {
+        spring damping-ratio=0.8 stiffness=320 epsilon=0.001
+    }
+
+    horizontal-view-movement {
+        spring damping-ratio=0.8 stiffness=320 epsilon=0.001
+    }
+
+    window-resize {
+        spring damping-ratio=0.8 stiffness=320 epsilon=0.001
+    }
+
+    window-open {
+        spring damping-ratio=0.8 stiffness=320 epsilon=0.001
+    }
+
+    window-movement {
+        spring damping-ratio=0.8 stiffness=320 epsilon=0.001
+    }
+}
+
+// ---------- Layer rules: bar, notifications, launcher, power menu, wallpaper ----------
+
+layer-rule {
+    match namespace="waybar"
+    opacity 0.8
+    background-effect {
+        xray true
+        blur true
+    }
+}
+
+layer-rule {
+    match namespace="swaync-notification-window"
+    block-out-from "screen-capture"
+}
+
+layer-rule {
+    match namespace="swaync-control-center"
+    background-effect {
+        xray false
+        blur true
+    }
+}
+
+layer-rule {
+    match namespace="syshud"
+    background-effect {
+        xray false
+        blur true
+    }
+    geometry-corner-radius 24
+}
+
+// fuzzel
+layer-rule {
+    match namespace="launcher"
+    background-effect {
+        xray false
+        blur true
+    }
+    geometry-corner-radius 6
+}
+
+// wlogout
+layer-rule {
+    match namespace=r#"^logout_dialog$"#
+    background-effect {
+        xray false
+        blur true
+    }
+}
+
+// The blurred wallpaper shown behind the overview (Mod+O)
+layer-rule {
+    match namespace="^awww-daemonblur-wallpaper$"
+    place-within-backdrop true
+}
+
+// ---------- Window rules ----------
+
+// Rounded corners on every window
+window-rule {
+    draw-border-with-background false
+    geometry-corner-radius 16
+    clip-to-geometry true
+}
+
+// Small utility windows float instead of tiling
+window-rule {
+    match app-id=r#"^org\.pulseaudio\.pavucontrol$"#
+    match app-id=r#"^blueman-manager$"#
+    match app-id=r#"^nm-connection-editor$"#
+    match app-id=r#"^zenity$"#
+
+    open-floating true
+}
+
+// Nautilus opens as a floating window
+window-rule {
+    match app-id=r#"^org\.gnome\.Nautilus$"#
+    min-width 800
+    max-width 1176
+    min-height 600
+    max-height 600
+
+    open-floating true
+}
+
+// Browser upload / folder pickers
+window-rule {
+    match app-id=r#"^.*$"# title="^File Upload*"
+    match app-id=r#"^.*$"# title="^Select Folder to Upload*"
+    min-width 800
+    max-width 1176
+    min-height 900
+    max-height 900
+
+    open-floating true
+}
+
+// Keep password prompts out of screenshots and screen shares
+window-rule {
+    match app-id="polkit-gnome-authentication-agent-1"
+    block-out-from "screen-capture"
+}
+
+// LibreWolf picture-in-picture video floats
+window-rule {
+    match app-id=r#"librewolf$"# title="^Picture-in-Picture$"
+    open-floating true
+}
+
+// Terminals: half the screen (1720 px) each, so two fit side by side.
+window-rule {
+    match app-id=r#"^kitty$"#
+    background-effect {
+        xray true
+        blur true
+    }
+    default-column-width { proportion 0.5; }
+}
+
+// Browser: 0xNiri used 0.9 on a laptop; on 3440 px that is ~3100 px,
+// too wide to read comfortably. 0.5 = 1720 px, centred when it's the only window.
+window-rule {
+    match app-id=r#"librewolf$"#
+
+    open-focused true
+    default-column-width { proportion 0.5; }
+}
+
+// Editor: `nvim <file>` from zsh opens kitty titled [nvim], full width.
+window-rule {
+    match app-id=r#"^kitty$"# title=r#"^\[nvim\]$"#
+
+    open-focused true
+    open-maximized true
+}
+
+// Games: turn on adaptive sync while they're open.
+// window-rule {
+//     match app-id=r#"^steam_app_"#
+//     variable-refresh-rate true
+// }
+window-rule {
+    match app-id="steam" title=r#"^notificationtoasts_\d+_desktop$"#
+    default-floating-position x=10 y=10 relative-to="bottom-right"
+}
+
+hotkey-overlay {
+    skip-at-startup
+}
+
+// ---------- Keybinds ----------
+// Mod = Super (Windows key). Mod+Shift+/ shows them all.
+// Window and workspace keys are niri's defaults; the app and 0xNiri keys sit on
+// keys niri leaves free. Exceptions to niri's defaults are marked "(0xNiri)".
+
+binds {
+    Mod+Shift+Slash { show-hotkey-overlay; }
+
+    // ----- Apps and 0xNiri tools -----
+    Mod+T           hotkey-overlay-title="Open a terminal: kitty"           { spawn "kitty"; }
+    Mod+D           hotkey-overlay-title="Run an application: fuzzel"       { spawn "bash" "-c" "pkill fuzzel || fuzzel"; }
+    Mod+B           hotkey-overlay-title="Browser: librewolf"               { spawn "nirius" "focus-or-spawn" "--app-id=librewolf" "librewolf"; }
+    Mod+Shift+B     hotkey-overlay-title="Browser: librewolf (private)"     { spawn "librewolf" "--private-window"; }
+    Mod+E           hotkey-overlay-title="File manager: nautilus"           { spawn "nirius" "focus-or-spawn" "--app-id=org.gnome.Nautilus" "nautilus"; }
+    // Mod+E           hotkey-overlay-title="Emoji picker"                     { spawn "bash" "-c" "pkill fuzzel || fuzzel-emoji"; }
+    Mod+Shift+V     hotkey-overlay-title="Clipboard history"                { spawn "bash" "-c" "pkill fuzzel || cliphist-fuzzel-img"; }
+    Mod+N           hotkey-overlay-title="Notifications: swaync"            { spawn "swaync-client" "-t"; }
+    Mod+Shift+N     hotkey-overlay-title="Toggle night light"               { spawn "toggle-nightlight"; }
+    Mod+Space       hotkey-overlay-title="Show or hide waybar"              { spawn "toggle-waybar"; }
+    Mod+Backspace   hotkey-overlay-title="Power menu: wlogout"              { spawn "bash" "-c" "pkill wlogout || wlogout-script"; }
+    Super+Alt+L     hotkey-overlay-title="Lock the screen: gtklock"         { spawn "gtklock" "-d"; }
+
+    // ----- Volume and media (shown by syshud) -----
+    XF86AudioRaiseVolume allow-when-locked=true { spawn "pamixer" "--allow-boost" "--set-limit" "120" "--increase" "5"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn "pamixer" "--allow-boost" "--set-limit" "120" "--decrease" "5"; }
+    XF86AudioMute        allow-when-locked=true { spawn "pamixer" "--toggle-mute"; }
+    XF86AudioMicMute     allow-when-locked=true { spawn "pamixer" "--default-source" "--toggle-mute"; }
+    XF86AudioPlay        allow-when-locked=true { spawn "playerctl" "play-pause"; }
+    XF86AudioPause       allow-when-locked=true { spawn "playerctl" "play-pause"; }
+    XF86AudioNext        allow-when-locked=true { spawn "playerctl" "next"; }
+    XF86AudioPrev        allow-when-locked=true { spawn "playerctl" "previous"; }
+
+    // ----- Windows -----
+    Mod+O repeat=false { toggle-overview; }
+    Mod+Q repeat=false { close-window; }
+
+    Mod+Left  { focus-column-left; }
+    Mod+Down  { focus-window-down; }
+    Mod+Up    { focus-window-up; }
+    Mod+Right { focus-column-right; }
+    Mod+H     { focus-column-left; }
+    Mod+J     { focus-window-down; }
+    Mod+K     { focus-window-up; }
+    Mod+L     { focus-column-right; }
+
+    Mod+Ctrl+Left  { move-column-left; }
+    Mod+Ctrl+Down  { move-window-down; }
+    Mod+Ctrl+Up    { move-window-up; }
+    Mod+Ctrl+Right { move-column-right; }
+    Mod+Ctrl+H     { move-column-left; }
+    Mod+Ctrl+J     { move-window-down; }
+    Mod+Ctrl+K     { move-window-up; }
+    Mod+Ctrl+L     { move-column-right; }
+
+    Mod+Home      { focus-column-first; }
+    Mod+End       { focus-column-last; }
+    Mod+Ctrl+Home { move-column-to-first; }
+    Mod+Ctrl+End  { move-column-to-last; }
+
+    // Two windows in one column, and back out again
+    Mod+BracketLeft  { consume-or-expel-window-left; }
+    Mod+BracketRight { consume-or-expel-window-right; }
+    Mod+Comma        { consume-window-into-column; }
+    Mod+Period       { expel-window-from-column; }
+
+    // ----- Sizes and centring -----
+    Mod+R       { switch-preset-column-width; }
+    Mod+Shift+R { switch-preset-window-height; }
+    Mod+Ctrl+R  { reset-window-height; }
+    Mod+F       { maximize-column; }
+    Mod+Shift+F { fullscreen-window; }
+    Mod+Ctrl+F  { expand-column-to-available-width; }
+    Mod+C       hotkey-overlay-title="Centre the column (press again to undo)" { spawn "toggle-center"; }
+    Mod+Ctrl+C  { center-visible-columns; }
+
+    Mod+Minus       { set-column-width "-10%"; }
+    Mod+Equal       { set-column-width "+10%"; }
+    Mod+Shift+Minus { set-window-height "-10%"; }
+    Mod+Shift+Equal { set-window-height "+10%"; }
+
+    Mod+V      { toggle-window-floating; }
+    Mod+Ctrl+V { switch-focus-between-floating-and-tiling; }  // Mod+Shift+V is clipboard
+    Mod+W      { toggle-column-tabbed-display; }
+
+    // ----- Workspaces (created as you use them) -----
+    Mod+Delete      { focus-workspace-down; }
+    Mod+Insert        { focus-workspace-up; }
+    Mod+U              { focus-workspace-down; }
+    Mod+I              { focus-workspace-up; }
+    Mod+Ctrl+Delete { move-column-to-workspace-down; }
+    Mod+Ctrl+Insert   { move-column-to-workspace-up; }
+    Mod+Ctrl+U         { move-column-to-workspace-down; }
+    Mod+Ctrl+I         { move-column-to-workspace-up; }
+    Mod+Shift+Delete { move-workspace-down; }
+    Mod+Shift+Insert   { move-workspace-up; }
+    Mod+Shift+U         { move-workspace-down; }
+    Mod+Shift+I         { move-workspace-up; }
+
+    Mod+1 { focus-workspace 1; }
+    Mod+2 { focus-workspace 2; }
+    Mod+3 { focus-workspace 3; }
+    Mod+4 { focus-workspace 4; }
+    Mod+5 { focus-workspace 5; }
+    Mod+6 { focus-workspace 6; }
+    Mod+7 { focus-workspace 7; }
+    Mod+8 { focus-workspace 8; }
+    Mod+9 { focus-workspace 9; }
+    Mod+Ctrl+1 { move-column-to-workspace 1; }
+    Mod+Ctrl+2 { move-column-to-workspace 2; }
+    Mod+Ctrl+3 { move-column-to-workspace 3; }
+    Mod+Ctrl+4 { move-column-to-workspace 4; }
+    Mod+Ctrl+5 { move-column-to-workspace 5; }
+    Mod+Ctrl+6 { move-column-to-workspace 6; }
+    Mod+Ctrl+7 { move-column-to-workspace 7; }
+    Mod+Ctrl+8 { move-column-to-workspace 8; }
+    Mod+Ctrl+9 { move-column-to-workspace 9; }
+
+    // Mouse wheel, only while holding Mod
+    Mod+WheelScrollDown      cooldown-ms=150 { focus-workspace-down; }
+    Mod+WheelScrollUp        cooldown-ms=150 { focus-workspace-up; }
+    Mod+Ctrl+WheelScrollDown cooldown-ms=150 { move-column-to-workspace-down; }
+    Mod+Ctrl+WheelScrollUp   cooldown-ms=150 { move-column-to-workspace-up; }
+    Mod+Shift+WheelScrollDown      { focus-column-right; }
+    Mod+Shift+WheelScrollUp        { focus-column-left; }
+    Mod+Ctrl+Shift+WheelScrollDown { move-column-right; }
+    Mod+Ctrl+Shift+WheelScrollUp   { move-column-left; }
+
+    // ----- Monitors (only matter if you add a second screen) -----
+    Mod+Shift+Left       { focus-monitor-left; }
+    Mod+Shift+Right      { focus-monitor-right; }
+    Mod+Shift+Ctrl+Left  { move-column-to-monitor-left; }
+    Mod+Shift+Ctrl+Right { move-column-to-monitor-right; }
+
+    // ----- Screenshots (saved to ~/Pictures/Screenshots) -----
+    Print      { screenshot; }
+    Ctrl+Print { screenshot-screen; }
+    Alt+Print  { screenshot-window; }
+
+    // ----- Session -----
+    Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
+    Mod+Shift+P { power-off-monitors; }
+    Mod+Shift+E { quit; }
+    Ctrl+Alt+Delete { quit; }
+}
+
+// Generated by matugen from the wallpaper (set-wallpaper). Holds layout, colours and Alt+Tab.
+include optional=true "./layout.kdl"
+include optional=true "./outputs.kdl"

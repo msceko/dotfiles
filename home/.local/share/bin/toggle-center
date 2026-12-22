@@ -1,0 +1,19 @@
+#!/bin/bash
+# Mod+C: centre the focused column. Press it again on the same window to undo.
+# niri has no "uncentre" action, so the undo jumps to the last column, the first
+# column, then back to this window. With center-focused-column "never", niri only
+# scrolls as far as each jump needs, which leaves the row packed in its normal place.
+
+state="${XDG_RUNTIME_DIR:-/tmp}/niri-centered-window"
+id=$(niri msg --json focused-window | jq -r '.id // empty')
+[ -z "$id" ] && exit 0
+
+if [ "$(cat "$state" 2>/dev/null)" = "$id" ]; then
+    niri msg action focus-column-last
+    niri msg action focus-column-first
+    niri msg action focus-window --id "$id"
+    rm -f "$state"
+else
+    niri msg action center-column
+    echo "$id" > "$state"
+fi

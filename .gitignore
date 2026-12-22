@@ -1,0 +1,20 @@
+# rebuilt by set-wallpaper (matugen) on each machine
+home/.config/niri/layout.kdl
+home/.config/waybar/colors.css
+home/.config/swaync/colors.css
+home/.config/sys64/hud/colors.css
+home/.config/gtklock/colors.css
+home/.config/wlogout/colors.css
+home/.config/wlogout/assets/
+home/.config/kitty/theme.conf
+home/.config/kitty/tabs.conf
+home/.config/nvim/colors.json
+home/.config/matugen/colors.json
+home/.config/fastfetch/pngs/niri.*
+
+# display settings written by install.sh for each machine
+home/.config/niri/outputs.kdl
+
+# current wallpaper, copied here by set-wallpaper on each machine
+home/.config/niri/wallpaper.jpg
+home/.config/niri/blur-wallpaper.jpg

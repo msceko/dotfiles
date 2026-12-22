@@ -1,0 +1,8 @@
+[Unit]
+PartOf=graphical-session.target
+After=graphical-session.target
+Requisite=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/swayidle -w timeout 300 'niri msg action power-off-monitors' before-sleep 'playerctl pause; pgrep -x gtklock || gtklock -d -H -S' lock 'pgrep -x gtklock || gtklock -d' after-resume 'sleep 0.5'
+Restart=on-failure

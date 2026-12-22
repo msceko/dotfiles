@@ -1,0 +1,10 @@
+#!/bin/bash
+# Night light on/off. wlsunset runs as a user service that is never enabled,
+# so it is always off after a reboot or log-out.
+if systemctl --user is-active --quiet wlsunset.service; then
+    systemctl --user stop wlsunset.service
+    fyi --transient --expire-time=2000 --app-name="Night light" "Night light off"
+else
+    systemctl --user start wlsunset.service
+    fyi --transient --expire-time=2000 --app-name="Night light" "Night light on"
+fi

@@ -1,0 +1,7 @@
+#!/bin/bash
+
+sudo rm -rf /var/cache/pacman/pkg/download-*
+sudo paccache -ruk0
+sudo paccache -rk3
+yay -Sc
+# sudo journalctl --vacuum-size=500M

@@ -1,0 +1,199 @@
+@import url("./colors.css");
+
+* {
+    color: alpha(@on_surface, 0.85);
+}
+
+window {
+    background-image: url("../niri/blur-wallpaper.jpg");
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
+}
+
+#clock-label {
+    font-size: 64px;
+    font-weight: 600;
+    color: @on_surface;
+    letter-spacing: 1px;
+}
+
+#date-label {
+    font-size: 20px;
+    color: @on_surface_variant;
+    margin-bottom: 10px;
+    text-shadow: 0 0 8px rgba(0, 0, 0, 0.4);
+}
+
+#input-label {
+    font-size: 0px;
+    color: #cdd6f4;
+    margin-bottom: 2px;
+}
+
+#input-field {
+    background-color: alpha(@surface_container, 0.95);
+    border: 1px solid alpha(@outline_variant, 0.4);
+    color: @on_surface;
+    border-radius: 12px;
+    padding: 10px 20px;
+}
+
+#warning-label {
+    color: @tertiary;
+    font-style: italic;
+    padding: 2px 8px;
+    border-radius: 8px;
+    /* background-color: rgba(250, 200, 100, 0.1); */
+    background: transparent;
+}
+
+#error-label {
+    color: @error;
+    font-weight: bold;
+    padding: 2px 8px;
+    border-radius: 8px;
+    /* background-color: rgba(243, 139, 168, 0.1); */
+    background: transparent;
+}
+
+#message-box {
+    background-color: @surface_container;
+    color: @on_surface;
+    border-radius: 10px;
+    padding: 8px;
+    font-size: 16px;
+}
+
+#unlock-button {
+    background-color: alpha(@primary, 1);
+    border-radius: 999px;
+    padding: 6px 16px;
+    font-size: 16px;
+    min-width: 100px;
+    margin-top: 16px;
+    border: none;
+}
+
+#unlock-button label {
+    color: @on_primary;
+}
+
+#unlock-button:hover label {
+    color: alpha(@primary, 0.7);
+}
+
+#unlock-button:hover {
+    background-color: alpha(@primary_container, 0.7);
+    /* background-color: alpha(@primary, 1); */
+}
+
+#powerbar-box {
+    margin: 12px;
+}
+
+#poweroff-button,
+#reboot-button,
+#suspend-button,
+#logout-button {
+    padding: 6px 14px;
+    font-size: 14px;
+    min-width: 90px;
+    min-height: 34px;
+    border-radius: 999px;
+    border: none;
+    margin: 4px;
+    background-clip: padding-box;
+}
+
+#logout-button:hover,
+#poweroff-button:hover,
+#reboot-button:hover,
+#suspend-button:hover {
+    background-color: @primary_container;
+}
+
+#logout-button,
+#poweroff-button,
+#reboot-button,
+#suspend-button {
+    background-color: alpha(@surface_container_high, 0.8);
+    color: @on_surface;
+}
+
+#playerctl-revealer {
+    background-color: alpha(@surface_container, 0.85);
+    /* Catppuccin Mocha base with transparency */
+    border-radius: 12px;
+    padding: 12px;
+    margin: 10px;
+}
+
+#album-art {
+    border-radius: 10px;
+    min-width: 64px;
+    min-height: 64px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+#title-label {
+    font-size: 16px;
+    font-weight: bold;
+    color: @on_surface;
+    padding-bottom: 2px;
+}
+
+#album-label {
+    font-size: 14px;
+    color: @on_surface_variant;
+    padding-bottom: 1px;
+}
+
+#artist-label {
+    font-size: 13px;
+    font-style: italic;
+    color: alpha(@on_surface_variant, 0.7);
+}
+
+#previous-button,
+#next-button {
+    background-color: @surface_container_high;
+    color: @on_surface;
+    border-radius: 10px;
+    padding: 6px 10px;
+    margin: 0 3px;
+    transition: background-color 0.2s ease-in-out;
+}
+
+/* Hover State for Buttons */
+#previous-button:hover,
+#next-button:hover {
+    background-color: @surface_container_highest;
+}
+
+#play-pause-button {
+    background-color: @primary_container;
+    border-radius: 10px;
+    padding: 6px 10px;
+    margin: 0 3px;
+    transition: background-color 0.2s ease-in-out;
+}
+
+#play-pause-button:hover {
+    background-color: @primary_container;
+}
+
+#user-box>* {
+    margin-right: 8px;
+}
+
+#user-image {
+    border-radius: 999px;
+}
+
+#user-name {
+    font-size: 0px;
+    color: @on_surface_variant;
+    font-weight: 400;
+    /* margin-right: 224px; */
+}
