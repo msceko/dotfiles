@@ -3,7 +3,7 @@
         "separator": " "
     },
     "logo": {
-        "source": "$HOME/.config/fastfetch/pngs/niri.png",
+        "source": "$HOME/.config/fastfetch/pngs/arch.png",
         "height": 16,
         "width": 36,
         "padding": {
